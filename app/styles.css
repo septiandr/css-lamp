@@ -1,0 +1,355 @@
+/* Reset kecil biar manusia gak berantem sama padding bawaan */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+
+/* Ruangan */
+.room{
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+
+  /* Base ambient (mati) */
+  background:
+    radial-gradient(1200px 800px at 50% 25%, rgba(255,255,255,0.08), transparent 60%),
+    radial-gradient(900px 600px at 70% 70%, rgba(255,255,255,0.04), transparent 55%),
+    linear-gradient(#0b0f18, #070a10 65%, #04060a);
+  color: rgba(255,255,255,0.78);
+}
+
+/* Saat ON: ruangan ikut “kena” cahaya hangat */
+.room.is-on{
+  background:
+    radial-gradient(900px 650px at 50% 28%, rgba(255,230,170,0.28), transparent 62%),
+    radial-gradient(1200px 900px at 50% 35%, rgba(255,210,120,0.18), transparent 66%),
+    radial-gradient(900px 700px at 60% 80%, rgba(255,255,255,0.06), transparent 55%),
+    linear-gradient(#0d1220, #070a10 62%, #04060a);
+}
+
+/* Ceiling & floor halus biar kebaca ruang */
+.ceiling{
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 38vh;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.06), transparent);
+  pointer-events: none;
+}
+.floor{
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 34vh;
+  background: radial-gradient(1200px 260px at 50% 0%, rgba(255,255,255,0.08), transparent 65%);
+  filter: blur(0.3px);
+  pointer-events: none;
+}
+
+.fixture{
+  position: relative;
+  width: 360px;
+  top: 0;
+  height: 850px;              /* tambah tinggi sedikit */
+  display: grid;
+  place-items: center;
+}
+
+
+/* Kabel/cord */
+.cord{
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 260px;
+  transform-origin: top;
+  background: linear-gradient(#1b1f2a, #0e111a);
+  border-radius: 999px;
+  z-index: 5;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.04),
+    0 12px 18px rgba(0,0,0,0.55);
+}
+
+/* Tombol rantai (klik area) */
+.chainBtn{
+  all: unset;
+  cursor: pointer;
+
+  position: absolute;
+  left: 50%;
+  top: 100%;                  /* mulai dari ujung bawah cord */
+  transform: translateX(-50%);
+  margin-top: 20px;           /* jarak kecil dari cord */
+
+  width: 70px;
+  height: 240px;
+  display: grid;
+  place-items: start center;
+  border-radius: 16px;
+  z-index: 6;                 /* rantai selalu terlihat */
+}
+
+.chainBtn:focus-visible{
+  outline: 2px solid rgba(255,220,140,0.7);
+  outline-offset: 6px;
+}
+
+/* Rantai */
+.chain{
+  position: relative;
+  width: 18px;
+  padding-top: 6px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.link{
+  width: 14px;
+  height: 10px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.08)),
+    linear-gradient(90deg, #6c7785, #2a313b);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.35),
+    0 2px 2px rgba(0,0,0,0.35);
+  position: relative;
+}
+.link::after{
+  content:"";
+  position:absolute;
+  inset: 2px 3px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.32);
+  filter: blur(0.2px);
+  opacity: 0.65;
+}
+
+/* Knob di ujung */
+.knob{
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), transparent 55%),
+    radial-gradient(circle at 60% 70%, rgba(0,0,0,0.55), transparent 60%),
+    linear-gradient(180deg, #8b96a4, #2d3540);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.4),
+    0 6px 10px rgba(0,0,0,0.45);
+}
+
+/* Animasi tarik: cord memanjang dikit + rantai turun + bounce */
+.cord.pulling{
+  animation: cordPull 520ms cubic-bezier(.2,.9,.2,1);
+}
+.cord.pulling .chain{
+  animation: chainPull 520ms cubic-bezier(.2,.9,.2,1);
+}
+
+@keyframes cordPull{
+  0%   { transform: scaleY(1); }
+  35%  { transform: scaleY(1.09); }
+  70%  { transform: scaleY(0.99); }
+  100% { transform: scaleY(1); }
+}
+@keyframes chainPull{
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(18px); }
+  70%  { transform: translateY(10px); }
+  100% { transform: translateY(0); }
+}
+
+/* Socket */
+.socket{
+  position: absolute;
+  top: 230px;                 /* sebelumnya 190 */
+  width: 96px;
+  height: 62px;
+  border-radius: 18px 18px 24px 24px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), transparent 60%),
+    linear-gradient(180deg, #2a2f3a, #141826);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.05),
+    0 18px 30px rgba(0,0,0,0.6);
+  z-index: 7;
+}
+
+.bulb{
+  position: absolute;
+  top: 270px;                 /* sebelumnya 230 */
+  width: 130px;
+  height: 170px;
+  border-radius: 70px 70px 80px 80px;
+  /* (isi background & shadow kamu tetap) */
+  z-index: 8;                 /* bulb paling depan */
+}
+
+
+
+.glow{
+  position: absolute;
+  top: 290px;                 /* sebelumnya 250 */
+  /* sisanya tetap */
+  z-index: 4;                 /* halo di belakang bulb */
+}
+
+
+.cone{
+  position: absolute;
+  top: 380px;                 /* sebelumnya 330 */
+  /* sisanya tetap */
+  z-index: 2;
+}
+
+
+.socket::after{
+  content:"";
+  position:absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.35);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+
+/* Bulb */
+.bulb{
+  position: absolute;
+  top: 230px;
+  width: 130px;
+  height: 170px;
+  border-radius: 70px 70px 80px 80px;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), transparent 55%),
+    radial-gradient(circle at 65% 65%, rgba(255,255,255,0.08), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.07),
+    0 30px 55px rgba(0,0,0,0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* Leher bulb */
+.bulb::before{
+  content:"";
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 46px;
+  border-radius: 18px 18px 22px 22px;
+  background:
+    linear-gradient(180deg, #3a414f, #1b2230);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.05),
+    0 14px 20px rgba(0,0,0,0.45);
+}
+
+/* Filament */
+.filament{
+  position: absolute;
+  inset: 44px 0 0 0;
+  margin: auto;
+  width: 66px;
+  height: 66px;
+  border-radius: 999px;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,190,90,0.0), transparent 55%);
+  box-shadow: none;
+  filter: blur(0.2px);
+}
+.bulb.off .filament{
+  opacity: 0.25;
+  background:
+    radial-gradient(circle at 50% 60%, rgba(255,200,130,0.06), transparent 60%);
+}
+
+/* ON state: glow lebih “realistis” (warm core + spill) */
+.bulb.on{
+  background:
+    radial-gradient(circle at 50% 58%, rgba(255,220,145,0.55), transparent 58%),
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.42), transparent 55%),
+    radial-gradient(circle at 65% 65%, rgba(255,255,255,0.12), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.07));
+  box-shadow:
+    0 0 40px rgba(255,210,120,0.20),
+    0 0 120px rgba(255,200,110,0.16),
+    0 30px 55px rgba(0,0,0,0.50);
+}
+.bulb.on .filament{
+  opacity: 0.95;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(255,200,95,0.85), rgba(255,175,70,0.18) 55%, transparent 70%);
+  filter: blur(0.6px);
+  animation: filamentFlicker 2.8s ease-in-out infinite;
+}
+
+/* Flicker halus, bukan diskotik */
+@keyframes filamentFlicker{
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  25% { transform: scale(1.01); opacity: 0.96; }
+  55% { transform: scale(0.995); opacity: 0.90; }
+  78% { transform: scale(1.008); opacity: 0.97; }
+}
+
+/* Glow halo di sekitar lampu */
+.glow{
+  position: absolute;
+  top: 250px;
+  width: 260px;
+  height: 260px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(18px);
+  background: radial-gradient(circle, rgba(255,210,120,0.40), transparent 65%);
+  transition: opacity 240ms ease, transform 240ms ease;
+  pointer-events: none;
+}
+.glow.on{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cone cahaya ke bawah (spill) */
+.cone{
+  position: absolute;
+  top: 330px;
+  width: 420px;
+  height: 520px;
+  opacity: 0;
+  transform: translateY(-10px);
+  filter: blur(1px);
+  background:
+    radial-gradient(420px 520px at 50% 0%,
+      rgba(255,220,150,0.23),
+      rgba(255,205,120,0.10) 40%,
+      transparent 70%);
+  mask-image: radial-gradient(320px 480px at 50% 0%, #000 35%, transparent 72%);
+  transition: opacity 260ms ease, transform 260ms ease;
+  pointer-events: none;
+}
+.cone.on{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Teks kecil */
+.hint{
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  opacity: 0.75;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
